@@ -64,10 +64,12 @@ The app picks a schedule in this order: **this exact car** (`researched`) → **
 - Item fields: `miles`/`months` (whichever comes first), optional `firstMiles`/`firstMonths`, `severeMiles`/`severeMonths`, `severeOnly`, `action` (`replace` or `inspect`).
 
 Checked so far (2026-12-11), all from the carmakers' own guides or manuals:
-- **Toyota:** Camry, Camry Hybrid, Corolla, Corolla Cross, RAV4, RAV4 Hybrid, Highlander 2.4T, Tacoma, 4Runner, Tundra, Sienna, Prius.
-- **Nissan:** Rogue, Altima, Sentra, Pathfinder, Frontier, Kicks, Murano, Versa (year by year).
-- **Hyundai / Kia:** Tucson, Sonata, Sportage.
-- **Others:** Mazda CX-5, CX-90, Subaru (all 2022 models), Tesla Model Y, Ford F-150, Chevrolet Silverado / GMC Sierra, Jeep Wrangler.
+- **Toyota:** Camry, Camry Hybrid (through 2026), Corolla, Corolla Cross, RAV4, RAV4 Hybrid, Highlander and Grand Highlander 2.4T (through 2026), Tacoma (incl. 2024-2026 hybrid), 4Runner, Tundra, Sienna (through 2026), Prius.
+- **Nissan:** Rogue, Altima, Sentra, Pathfinder, Frontier, Kicks, Murano, Versa (year by year, through 2026).
+- **Hyundai / Kia:** Elantra, Tucson, Sonata, Sportage.
+- **Lexus:** RX 350 (2023-2026). **Tesla:** Model Y, Model 3.
+- **Others:** Mazda CX-5, CX-90, Subaru (all 2022 models), Ford F-150, Chevrolet Silverado / GMC Sierra, Jeep Wrangler.
+- **Carmaker general schedules:** Toyota, Toyota hybrids, Lexus, Nissan, Hyundai/Kia/Genesis, Mazda, Subaru, Ford/Lincoln, GM (Chevrolet, GMC, Buick, Cadillac), Stellantis (Ram, Jeep, Dodge, Chrysler), Volkswagen, Tesla. Honda and Acura stay typical on purpose: their Maintenance Minder decides.
 
 When two entries fit a car, the more specific one wins (Corolla Cross over Corolla, a single model over a group).
 
