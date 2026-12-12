@@ -393,6 +393,36 @@
     if (f.includes('diesel')) return 'diesel';
     return 'gas';
   }
+  /* Fuel hinted by the model name ("RAV4 Prime (PHEV)", "Camry Hybrid"); null when the name says nothing */
+  function fuelFromName(name) {
+    const s = String(name || '').toLowerCase();
+    if (/\b(phev|phv|prime|plug-?in|4xe|energi)\b/.test(s)) return 'phev';
+    if (/\b(hybrid|hev)\b/.test(s)) return 'hybrid';
+    if (/\b(ev|electric)\b|mach-e|lightning/.test(s)) return 'ev';
+    return null;
+  }
+  /* Cars saved earlier: fix a fuel the model name contradicts, and move to a better schedule
+     (exact over brand over typical) when the table has one now. Done history, ignores and edits are kept. */
+  const KIND_RANK = { exact: 3, brand: 2, typical: 1 };
+  function upgradeCar(table, car) {
+    if (!car || car.example) return false;
+    let changed = false;
+    const hint = fuelFromName([car.model, car.baseModel, car.engine].join(' '));
+    if ((car.fuel || 'gas') === 'gas' && hint && hint !== 'gas') { car.fuel = hint; changed = true; }
+    if (car.scheduleKey === 'manual') return changed;
+    const fresh = Object.assign({}, car, { items: null });
+    buildSchedule(table, fresh);
+    const better = (KIND_RANK[fresh.scheduleKind] || 0) > (KIND_RANK[car.scheduleKind] || 0);
+    if (!changed && !better) return false;
+    const old = {}; (car.items || []).forEach(it => { old[it.id] = it; });
+    fresh.items.forEach(it => {
+      const o = old[it.id]; if (!o) return;
+      if (o.source === 'edited') IV.concat(['source', 'sourceDate', 'origSource']).forEach(k => { it[k] = o[k]; });
+      Object.keys(o).forEach(k => { if (!(k in it)) it[k] = o[k]; });
+    });
+    ['scheduleKey', 'scheduleLabel', 'manualUrl', 'ownerSite', 'sourceTitle', 'scheduleNotes', 'scheduleKind', 'brandName', 'items'].forEach(k => { car[k] = fresh[k]; });
+    return true;
+  }
   function validVin(v) { return /^[A-HJ-NPR-Z0-9]{17}$/i.test(v); }
 
   async function refreshRecalls(car, force) {
@@ -554,6 +584,6 @@
   }
 
   window.FMM = { DEMO, DAY, MONTH_DAYS, uid, todayISO, isoDate, parseDate, addMonths, daysBetween, load, save, get saveError() { return saveError; }, loadTable, buildSchedule, findResearched,
-    NH_MAKES, milesPerMonth, currentMiles, lastReading, addReading, plan, rows, alerts, markDone, milestones, intervals, applies, matchSuggestion, api, fuelFromFE, fuelFromVin, validVin,
+    NH_MAKES, milesPerMonth, currentMiles, lastReading, addReading, plan, rows, alerts, markDone, milestones, intervals, applies, matchSuggestion, api, fuelFromFE, fuelFromVin, fuelFromName, upgradeCar, validVin,
     refreshRecalls, recallShort, parseManual, applyManual, ics, carName, exampleCar };
 })();

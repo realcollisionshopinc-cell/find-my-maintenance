@@ -244,7 +244,7 @@
     if (AF.mode === 'nh') {
       if (field === 'year') { AF.year = val; AF.model = ''; if (AF.make && val) return loadNhModels(); AF.models = []; }
       if (field === 'make') { AF.make = val; AF.model = ''; if (AF.year && val) return loadNhModels(); AF.models = []; }
-      if (field === 'model') AF.model = val;
+      if (field === 'model') { AF.model = val; const h = F.fuelFromName(val); if (h) AF.manual.fuel = h; }
       render(); return;
     }
     if (field === 'year') { AF.year = val; AF.make = AF.model = AF.optId = ''; AF.makes = AF.models = AF.opts = []; if (AF.mode === 'menu' && val) { render(); try { AF.makes = await F.api.makes(val); } catch (e) { return toNh(); } } }
@@ -289,6 +289,7 @@
       engine = AF.manual.engine; fuel = AF.manual.fuel; engineL = AF.vinData && AF.vinData.engineL;
       const m = /(\d\.\d)\s*L/i.exec(engine); if (m) engineL = +m[1];
     }
+    if (AF.mode !== 'menu' && fuel === 'gas') { const h = F.fuelFromName(model + ' ' + (engine || '')); if (h) fuel = h; }
     if (!miles && miles !== 0 || isNaN(miles)) { AF.err = t('needMiles'); render(); return; }
     AF.busy = true; AF.err = ''; render();
     if (AF.mode === 'menu' && AF.optId) {
@@ -940,6 +941,7 @@
   async function start() {
     applyTheme();
     try { TABLE = await F.loadTable(); } catch (e) { TABLE = { researched: [], typical: { items: [] } }; }
+    if ((TABLE.researched || []).length) { let up = false; S.cars.forEach(c => { if (F.upgradeCar(TABLE, c)) up = true; }); if (up) persist(); }
     if (F.DEMO && !S.cars.length) { await A.example(); nextFirstVisitStep(); return; }
     render();
     nextFirstVisitStep();
