@@ -51,7 +51,7 @@
   const sv = (d, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
   const I = {
     bell: s => sv('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>', s),
-    car: s => sv('<path d="M3 15v-3l2-5h14l2 5v3"/><path d="M3 15h18v3H3z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/>', s),
+    car: s => sv('<path d="M5 11l1.4-4.6A2 2 0 018.3 5h7.4a2 2 0 011.9 1.4L19 11"/><path d="M4 11h16a1 1 0 011 1v5H3v-5a1 1 0 011-1z"/><path d="M5.5 17v2h2.5v-2M16 17v2h2.5v-2"/><circle cx="7" cy="14" r="1"/><circle cx="17" cy="14" r="1"/>', s),
     log: s => sv('<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>', s),
     plus: s => sv('<path d="M12 5v14M5 12h14"/>', s),
     check: s => sv('<path d="M5 13l4 4L19 7"/>', s),
@@ -108,7 +108,7 @@
   const langSwitch = () => `<div class="lang" role="group" aria-label="Language / Idioma"><button data-act="lang" data-v="en" aria-pressed="${lang() === 'en'}">EN</button><button data-act="lang" data-v="es" aria-pressed="${lang() === 'es'}">ES</button></div>`;
   function top(title, opts = {}) {
     const n = F.alerts(S).length;
-    return `<div class="top">${opts.back ? `<a class="iconbtn" href="${opts.back}" aria-label="${t('back')}">${I.back()}</a>` : ''}<h1>${esc(title)}</h1>${langSwitch()}${opts.gear ? `<a class="iconbtn" href="#/settings" aria-label="${t('settings')}">${I.gear()}</a>` : ''}${opts.bell ? `<a class="iconbtn" href="#/alerts" aria-label="${t('tAlerts')}: ${n}">${I.bell()}${n ? `<span class="badge">${n}</span>` : ''}</a>` : ''}</div>`;
+    return `${opts.logo ? '<div class="brand"><img class="logo" src="icons/icon.svg" alt="" width="28" height="28"><span>Find My Maintenance</span></div>' : ''}<div class="top">${opts.back ? `<a class="iconbtn" href="${opts.back}" aria-label="${t('back')}">${I.back()}</a>` : ''}<h1>${esc(title)}</h1>${langSwitch()}${opts.gear ? `<a class="iconbtn" href="#/settings" aria-label="${t('settings')}">${I.gear()}</a>` : ''}${opts.bell ? `<a class="iconbtn" href="#/alerts" aria-label="${t('tAlerts')}: ${n}">${I.bell()}${n ? `<span class="badge">${n}</span>` : ''}</a>` : ''}</div>`;
   }
   function tabs(active) {
     const n = F.alerts(S).length;
@@ -131,13 +131,13 @@
   views.garage = () => {
     const c = car();
     if (!c) {
-      return top(t('myGarage'), { gear: true, bell: true }) + `<div class="card hero">${I.car(64)}<h2>${t('noCarsTitle')}</h2><p class="muted" style="margin:0">${t('noCarsText')}</p><a class="btn primary block" href="#/add">${t('addCarBtn')}</a><button class="btn softb block" data-act="example">${t('tryExample')}</button></div>`;
+      return top(t('myGarage'), { gear: true, bell: true, logo: true }) + `<div class="card hero"><img class="logo-big" src="icons/icon.svg" alt="Find My Maintenance" width="96" height="96"><h2>${t('noCarsTitle')}</h2><p class="muted" style="margin:0">${t('noCarsText')}</p><a class="btn primary block" href="#/add">${t('addCarBtn')}</a><button class="btn softb block" data-act="example">${t('tryExample')}</button></div>`;
     }
     const { rows, cm } = F.rows(c);
     const active = rows.filter(r => r.kind === 'recall' || !r.p.ignored);
     const ignored = rows.filter(r => r.kind === 'item' && r.p.ignored);
     const urgent = active.find(r => (r.status === 'recall' || r.status === 'overdue') && !(r.p && r.p.snoozed));
-    let h = top(t('myGarage'), { gear: true, bell: true });
+    let h = top(t('myGarage'), { gear: true, bell: true, logo: true });
     if (S.cars.length > 1) {
       h += `<div class="row wrap" role="group" aria-label="${t('switchCar')}">${S.cars.map(x => `<button class="btn ${x.id === c.id ? 'primary' : 'ghost'}" data-act="car" data-id="${x.id}">${esc(F.carName(x))}</button>`).join('')}</div>`;
     }

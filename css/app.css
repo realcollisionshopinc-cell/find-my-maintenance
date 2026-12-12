@@ -184,3 +184,8 @@ nav.tabs .badge { top: 4px; right: calc(50% - 26px); }
 .swatch[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
 .swatch .dots { display: flex; gap: 4px; }
 .swatch .dots i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #0003; }
+.brand { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.brand .logo { width: 28px; height: 28px; border-radius: 7px; flex: none; }
+.hero .logo-big { width: 96px; height: 96px; border-radius: 22px; }
+[data-theme="light"] .brand .logo, [data-theme="light"] .hero .logo-big { box-shadow: 0 0 0 1px rgba(43,47,54,.12); }
+
