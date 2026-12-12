@@ -64,7 +64,7 @@ The app picks a schedule in this order: **this exact car** (`researched`) → **
 - Item fields: `miles`/`months` (whichever comes first), optional `firstMiles`/`firstMonths`, `severeMiles`/`severeMonths`, `severeOnly`, `action` (`replace` or `inspect`).
 
 Checked so far (2026-12-11), all from the carmakers' own guides or manuals:
-- **Toyota:** Camry, Camry Hybrid (through 2026), Corolla, Corolla Cross, RAV4, RAV4 Hybrid, Highlander and Grand Highlander 2.4T (through 2026), Tacoma (incl. 2024-2026 hybrid), 4Runner, Tundra, Sienna (through 2026), Prius.
+- **Toyota:** Camry, Camry Hybrid (through 2026), Corolla, Corolla Cross, RAV4, RAV4 Hybrid (incl. 2026 Hybrid and Plug-in Hybrid), Highlander and Grand Highlander 2.4T (through 2026), Highlander Hybrid 2026, Tacoma (incl. 2024-2026 gas 2.4T and hybrid), 4Runner (incl. 2025-2026 gas and hybrid), Tundra (incl. 2026 gas and hybrid), Corolla (through 2026), Corolla Cross (incl. 2026 gas and hybrid), Sienna (through 2026), Prius.
 - **Nissan:** Rogue, Altima, Sentra, Pathfinder, Frontier, Kicks, Murano, Versa (year by year, through 2026).
 - **Hyundai / Kia:** Elantra, Tucson, Sonata, Sportage.
 - **Lexus:** RX 350 (2023-2026). **Tesla:** Model Y, Model 3.

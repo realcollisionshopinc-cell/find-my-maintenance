@@ -351,6 +351,8 @@
       return await r.json();
     } finally { clearTimeout(t); }
   }
+  /* Car brands sold new in the US, for the NHTSA backup list */
+  const NH_MAKES = ['Acura', 'Alfa Romeo', 'Audi', 'BMW', 'Buick', 'Cadillac', 'Chevrolet', 'Chrysler', 'Dodge', 'Fiat', 'Ford', 'Genesis', 'GMC', 'Honda', 'Hyundai', 'Infiniti', 'Jaguar', 'Jeep', 'Kia', 'Land Rover', 'Lexus', 'Lincoln', 'Lucid', 'Mazda', 'Mercedes-Benz', 'Mini', 'Mitsubishi', 'Nissan', 'Polestar', 'Porsche', 'Ram', 'Rivian', 'Scion', 'Subaru', 'Tesla', 'Toyota', 'Volkswagen', 'Volvo'];
   const asList = x => (x == null ? [] : Array.isArray(x) ? x : [x]);
   /* Cache menu lists so drop-downs work offline after first use */
   async function cached(key, fn) {
@@ -364,6 +366,13 @@
     models: (y, mk) => cached('models.' + y + mk, async () => asList((await getJSON(FE + '/menu/model?year=' + y + '&make=' + encodeURIComponent(mk))).menuItem).map(m => m.value)),
     options: (y, mk, md) => cached('opts.' + y + mk + md, async () => asList((await getJSON(FE + '/menu/options?year=' + y + '&make=' + encodeURIComponent(mk) + '&model=' + encodeURIComponent(md))).menuItem).map(m => ({ text: m.text, id: m.value }))),
     vehicle: id => cached('veh.' + id, () => getJSON(FE + '/' + id)),
+    /* Backup when fueleconomy.gov is down: model names from NHTSA vPIC (no engine list) */
+    nhModels: (y, mk) => cached('nhm.' + y + mk, async () => {
+      // cars, trucks and SUVs/vans only (leaves out motorcycles, trailers, buses)
+      const lists = await Promise.all(['car', 'truck', 'mpv'].map(vt => getJSON(VPIC + '/GetModelsForMakeYear/make/' + encodeURIComponent(mk) + '/modelyear/' + y + '/vehicletype/' + vt + '?format=json')));
+      const names = lists.flatMap(j => asList(j.Results)).filter(r => norm(r.Make_Name) === norm(mk)).map(r => String(r.Model_Name || '').trim()).filter(Boolean);
+      return [...new Set(names)].sort((a, b) => a.localeCompare(b));
+    }),
     decodeVin: async vin => (await getJSON(VPIC + '/DecodeVinValues/' + encodeURIComponent(vin) + '?format=json')).Results[0],
     recalls: async (mk, md, y) => (await getJSON(NHTSA + '/recalls/recallsByVehicle?make=' + encodeURIComponent(mk) + '&model=' + encodeURIComponent(md) + '&modelYear=' + y, { okOn400: true })).results || []
   };
@@ -545,6 +554,6 @@
   }
 
   window.FMM = { DEMO, DAY, MONTH_DAYS, uid, todayISO, isoDate, parseDate, addMonths, daysBetween, load, save, get saveError() { return saveError; }, loadTable, buildSchedule, findResearched,
-    milesPerMonth, currentMiles, lastReading, addReading, plan, rows, alerts, markDone, milestones, intervals, applies, matchSuggestion, api, fuelFromFE, fuelFromVin, validVin,
+    NH_MAKES, milesPerMonth, currentMiles, lastReading, addReading, plan, rows, alerts, markDone, milestones, intervals, applies, matchSuggestion, api, fuelFromFE, fuelFromVin, validVin,
     refreshRecalls, recallShort, parseManual, applyManual, ics, carName, exampleCar };
 })();

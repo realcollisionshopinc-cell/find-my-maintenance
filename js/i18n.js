@@ -27,6 +27,7 @@ window.I18N = {
     fuelGas: 'gas', fuelHybrid: 'hybrid', fuelPhev: 'plug-in hybrid', fuelDiesel: 'diesel', fuelEv: 'electric',
     mpg: '{n} MPG combined', mpge: '{n} MPGe combined', parkIt: 'NHTSA says: do not drive until this is fixed.', otaFix: 'The carmaker can fix this with a software update over the air. Check that your car has the latest update.', saveCar: 'Save car', needYMM: 'Please choose year, make and model.', needMiles: 'Please enter the mileage.',
     srcDown: 'Could not reach {src}. You can still type the details.', typeInstead: 'Type it instead',
+    feBackup: 'fueleconomy.gov is not answering right now, so this list comes from NHTSA. Pick your car, then type the engine if you know it.', modelsLoading: 'Loading models…', noModels: 'NHTSA has no models for that year. Type it instead.',
     // detail
     due: 'Due', lastDone: 'Last done', notRecorded: 'Not recorded yet. Counting from when you added the car. If you know when it was done, use Mark as done and change the date and miles.',
     skippedAt: 'Skipped at {mi} mi', whyMatters: 'Why it matters', whatAsk: 'What to ask for', whereFrom: 'Where this comes from', interval: 'How often',
@@ -104,6 +105,7 @@ window.I18N = {
     fuelGas: 'gasolina', fuelHybrid: 'híbrido', fuelPhev: 'híbrido enchufable', fuelDiesel: 'diésel', fuelEv: 'eléctrico',
     mpg: '{n} MPG combinado', mpge: '{n} MPGe combinado', parkIt: 'NHTSA dice: no manejes hasta que lo reparen.', otaFix: 'El fabricante puede repararlo con una actualización de software por internet. Revisa que tu auto tenga la última actualización.', saveCar: 'Guardar auto', needYMM: 'Elige año, marca y modelo.', needMiles: 'Escribe el millaje.',
     srcDown: 'No pudimos conectar con {src}. Puedes escribir los datos tú.', typeInstead: 'Escribirlo yo',
+    feBackup: 'fueleconomy.gov no responde ahora, así que esta lista viene de NHTSA. Elige tu auto y escribe el motor si lo sabes.', modelsLoading: 'Cargando modelos…', noModels: 'NHTSA no tiene modelos para ese año. Escríbelo tú.',
     due: 'Toca', lastDone: 'Última vez', notRecorded: 'Todavía no registrado. Contamos desde que agregaste el auto. Si sabes cuándo se hizo, usa Marcar como hecho y cambia la fecha y las millas.',
     skippedAt: 'Saltado a las {mi} mi', whyMatters: 'Por qué importa', whatAsk: 'Qué pedir', whereFrom: 'De dónde viene', interval: 'Cada cuánto',
     every: 'Cada {what}', everyMi: '{mi} mi', everyMo: '{n} meses', or: ' o ', firstAt: 'Primera vez a {what}, luego cada {then}', severeOnlyNote: 'Solo para uso pesado.', severeUsed: 'Usando el intervalo de uso pesado.',

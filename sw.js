@@ -1,6 +1,6 @@
 /* Offline support: the app's own files are cached on first load.
    Change VERSION whenever you publish new files so phones pick them up. */
-const VERSION = 'fmm-v1.5.0';
+const VERSION = 'fmm-v1.5.3';
 const FILES = ['./', 'index.html', 'css/app.css', 'js/i18n.js', 'js/core.js', 'js/app.js', 'data/schedules.json', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon-maskable.png'];
 

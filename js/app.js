@@ -179,6 +179,16 @@
         <label class="f">${t('model')}<select data-ch="af.model" ${AF.models.length ? '' : 'disabled'}>${opt(AF.models, AF.model)}</select></label>
         <label class="f">${t('engine')}<select data-ch="af.optId" ${AF.opts.length ? '' : 'disabled'}>${opt(AF.opts, AF.optId, o => o.id, o => o.text)}</select></label>
         <button class="linkbtn" data-act="afMode" data-v="type" style="align-self:flex-start">${t('typeInstead')}</button>`;
+    } else if (AF.mode === 'nh') {
+      const m = AF.manual;
+      h += `<div class="note warn small">${t('feBackup')}</div>
+        <label class="f">${t('year')}<select data-ch="af.year">${opt(nhYears(), AF.year)}</select></label>
+        <label class="f">${t('make')}<select data-ch="af.make">${opt(F.NH_MAKES, AF.make)}</select></label>
+        <label class="f">${t('model')}<select data-ch="af.model" ${AF.models.length ? '' : 'disabled'}>${AF.nhLoading ? `<option>${t('modelsLoading')}</option>` : opt(AF.models, AF.model)}</select></label>
+        ${AF.nhEmpty ? `<div class="note small">${t('noModels')}</div>` : ''}
+        <label class="f">${t('engine')}<input data-in="af.manual.engine" value="${esc(m.engine)}" placeholder="2.0L 4-cyl"></label>
+        <label class="f">${lang() === 'es' ? 'Combustible' : 'Fuel'}<select data-ch="af.manual.fuel">${['gas', 'hybrid', 'phev', 'diesel', 'ev'].map(f => `<option value="${f}" ${m.fuel === f ? 'selected' : ''}>${fuelWord(f)}</option>`).join('')}</select></label>
+        <button class="linkbtn" data-act="afMode" data-v="type" style="align-self:flex-start">${t('typeInstead')}</button>`;
     } else {
       const m = AF.manual;
       h += `<label class="f">${t('year')}<input type="number" inputmode="numeric" data-in="af.year" value="${esc(AF.year)}" min="1980" max="2030"></label>
@@ -212,12 +222,33 @@
   async function loadYears() {
     AF.loadingYears = true;
     try { AF.years = await F.api.years(); render(); }
-    catch (e) { AF.mode = 'type'; AF.err = t('srcDown', { src: 'fueleconomy.gov' }); render(); }
+    catch (e) { toNh(); }
+  }
+  /* fueleconomy.gov is down: switch to the NHTSA list (year, make, model), keeping what was already picked */
+  const nhYears = () => { const y = new Date().getFullYear() + 1; return Array.from({ length: y - 1989 }, (_, i) => String(y - i)); };
+  function toNh() {
+    AF.feDown = true;
+    if (AF.mode === 'nh') return;
+    const keepMake = F.NH_MAKES.find(m => m.toLowerCase() === String(AF.make).toLowerCase()) || '';
+    AF.mode = 'nh'; AF.err = ''; AF.make = keepMake; AF.model = AF.optId = ''; AF.models = AF.opts = [];
+    if (AF.year && AF.make) loadNhModels(); else render();
+  }
+  async function loadNhModels() {
+    AF.nhLoading = true; AF.nhEmpty = false; AF.models = []; render();
+    try { AF.models = await F.api.nhModels(AF.year, AF.make); AF.nhEmpty = !AF.models.length; }
+    catch (e) { AF.mode = 'type'; AF.manual.make = AF.make; AF.err = t('srcDown', { src: 'fueleconomy.gov / NHTSA' }); }
+    AF.nhLoading = false; render();
   }
   async function afChange(field, val) {
     AF.err = '';
-    if (field === 'year') { AF.year = val; AF.make = AF.model = AF.optId = ''; AF.makes = AF.models = AF.opts = []; if (AF.mode === 'menu' && val) { render(); try { AF.makes = await F.api.makes(val); } catch (e) { AF.err = t('srcDown', { src: 'fueleconomy.gov' }); } } }
-    if (field === 'make') { AF.make = val; AF.model = AF.optId = ''; AF.models = AF.opts = []; if (val) { render(); try { AF.models = await F.api.models(AF.year, val); } catch (e) { AF.err = t('srcDown', { src: 'fueleconomy.gov' }); } } }
+    if (AF.mode === 'nh') {
+      if (field === 'year') { AF.year = val; AF.model = ''; if (AF.make && val) return loadNhModels(); AF.models = []; }
+      if (field === 'make') { AF.make = val; AF.model = ''; if (AF.year && val) return loadNhModels(); AF.models = []; }
+      if (field === 'model') AF.model = val;
+      render(); return;
+    }
+    if (field === 'year') { AF.year = val; AF.make = AF.model = AF.optId = ''; AF.makes = AF.models = AF.opts = []; if (AF.mode === 'menu' && val) { render(); try { AF.makes = await F.api.makes(val); } catch (e) { return toNh(); } } }
+    if (field === 'make') { AF.make = val; AF.model = AF.optId = ''; AF.models = AF.opts = []; if (val) { render(); try { AF.models = await F.api.models(AF.year, val); } catch (e) { return toNh(); } } }
     if (field === 'model') { AF.model = val; AF.optId = ''; AF.opts = []; if (val) { render(); try { AF.opts = await F.api.options(AF.year, AF.make, val); if (AF.opts.length === 1) AF.optId = AF.opts[0].id; } catch (e) { AF.err = t('srcDown', { src: 'fueleconomy.gov' }); } } }
     if (field === 'optId') AF.optId = val;
     render();
@@ -247,6 +278,11 @@
       make = AF.make; model = AF.model; baseModel = AF.model;
       const o = AF.opts.find(x => x.id === AF.optId);
       if (o) engine = o.text;
+    } else if (AF.mode === 'nh') {
+      if (!year || !AF.make || !AF.model) { AF.err = t('needYMM'); render(); return; }
+      make = AF.make; model = AF.model; baseModel = AF.model;
+      engine = AF.manual.engine; fuel = AF.manual.fuel;
+      const m = /(\d\.\d)\s*L/i.exec(engine || ''); if (m) engineL = +m[1];
     } else {
       make = AF.manual.make.trim(); model = AF.manual.model.trim(); baseModel = (AF.vinData && AF.vinData.model) || model;
       if (!year || !make || !model) { AF.err = t('needYMM'); render(); return; }
@@ -656,7 +692,7 @@
     else { Object.assign(it, { miles: it.orig.miles, months: it.orig.months, severeMiles: it.orig.severeMiles, severeMonths: it.orig.severeMonths, source: it.origSource || 'typical' }); }
     delete it.origSource; persist(); closeModal(); render();
   };
-  A.afMode = el => { AF.mode = el.dataset.v; AF.err = ''; render(); };
+  A.afMode = el => { if (el.dataset.v === 'menu' && AF.feDown) { AF.mode = 'type'; AF.make = AF.manual.make; return toNh(); } AF.mode = el.dataset.v; AF.err = ''; render(); };
   A.afDrive = el => { AF.drive = el.dataset.v; render(); };
   A.vin = () => lookupVin();
   A.build = () => buildCar();
@@ -778,7 +814,7 @@
     const el = e.target;
     if (el.dataset.ch) {
       const path = el.dataset.ch;
-      if (path.startsWith('af.') && ['af.year', 'af.make', 'af.model', 'af.optId'].includes(path) && AF.mode === 'menu') { afChange(path.slice(3), el.value); return; }
+      if (path.startsWith('af.') && ['af.year', 'af.make', 'af.model', 'af.optId'].includes(path) && (AF.mode === 'menu' || AF.mode === 'nh')) { afChange(path.slice(3), el.value); return; }
       setPath(path, el.value); render(); return;
     }
     if (el.dataset.mr) { const [i, k] = el.dataset.mr.split('.'); MF.rows[+i][k] = el.type === 'checkbox' ? el.checked : el.value; return; }
