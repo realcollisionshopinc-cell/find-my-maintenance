@@ -75,7 +75,8 @@ window.I18N = {
     iphone: 'iPhone (Safari)', android: 'Android (Chrome)',
     iosStep1: 'Tap the Share button', iosStep2: 'Tap "Add to Home Screen"', iosStep3: 'Tap "Add"',
     andStep1: 'Tap the menu (⋮)', andStep2: 'Tap "Add to Home screen"', andStep3: 'Tap "Install" or "Add"',
-    pcStep1: 'In Chrome or Edge, click the install icon in the address bar', pcStep2: 'Click "Install"', installNow: 'Install now', installed: 'Installed!',
+    pcStep1: 'In Chrome or Edge, click the install icon in the address bar', pcStep2: 'Click "Install"', installNow: 'Install now', installed: 'Installed!', installApp: 'Install app', orSteps: 'or do it yourself:',
+    macStep1: 'In Safari, open the File menu (or the Share button)', macStep2: 'Choose "Add to Dock"',
     offline: 'You are offline. Showing saved data.',
     exampleLog: 'Example entry'
   },
@@ -141,7 +142,8 @@ window.I18N = {
     iphone: 'iPhone (Safari)', android: 'Android (Chrome)',
     iosStep1: 'Toca el botón Compartir', iosStep2: 'Toca "Agregar a inicio"', iosStep3: 'Toca "Agregar"',
     andStep1: 'Toca el menú (⋮)', andStep2: 'Toca "Agregar a la pantalla principal"', andStep3: 'Toca "Instalar" o "Agregar"',
-    pcStep1: 'En Chrome o Edge, haz clic en el ícono de instalar en la barra de direcciones', pcStep2: 'Haz clic en "Instalar"', installNow: 'Instalar ahora', installed: '¡Instalada!',
+    pcStep1: 'En Chrome o Edge, haz clic en el ícono de instalar en la barra de direcciones', pcStep2: 'Haz clic en "Instalar"', installNow: 'Instalar ahora', installed: '¡Instalada!', installApp: 'Instalar app', orSteps: 'o hazlo tú:',
+    macStep1: 'En Safari, abre el menú Archivo (o el botón Compartir)', macStep2: 'Elige "Agregar al Dock"',
     offline: 'Sin conexión. Mostrando datos guardados.',
     exampleLog: 'Registro de ejemplo'
   }

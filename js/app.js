@@ -108,7 +108,8 @@
   const langSwitch = () => `<div class="lang" role="group" aria-label="Language / Idioma"><button data-act="lang" data-v="en" aria-pressed="${lang() === 'en'}">EN</button><button data-act="lang" data-v="es" aria-pressed="${lang() === 'es'}">ES</button></div>`;
   function top(title, opts = {}) {
     const n = F.alerts(S).length;
-    return `${opts.logo ? '<div class="brand"><img class="logo" src="icons/icon.svg" alt="" width="28" height="28"><span>Find My Maintenance</span></div>' : ''}<div class="top">${opts.back ? `<a class="iconbtn" href="${opts.back}" aria-label="${t('back')}">${I.back()}</a>` : ''}<h1>${esc(title)}</h1>${langSwitch()}${opts.gear ? `<a class="iconbtn" href="#/settings" aria-label="${t('settings')}">${I.gear()}</a>` : ''}${opts.bell ? `<a class="iconbtn" href="#/alerts" aria-label="${t('tAlerts')}: ${n}">${I.bell()}${n ? `<span class="badge">${n}</span>` : ''}</a>` : ''}</div>`;
+    const inst = deferredInstall && !isStandalone() ? `<button class="brand-install" data-act="installNow">${I.down(16)} ${t('installApp')}</button>` : '';
+    return `${opts.logo ? `<div class="brand"><img class="logo" src="icons/icon.svg" alt="" width="28" height="28"><span>Find My Maintenance</span>${inst}</div>` : ''}<div class="top">${opts.back ? `<a class="iconbtn" href="${opts.back}" aria-label="${t('back')}">${I.back()}</a>` : ''}<h1>${esc(title)}</h1>${langSwitch()}${opts.gear ? `<a class="iconbtn" href="#/settings" aria-label="${t('settings')}">${I.gear()}</a>` : ''}${opts.bell ? `<a class="iconbtn" href="#/alerts" aria-label="${t('tAlerts')}: ${n}">${I.bell()}${n ? `<span class="badge">${n}</span>` : ''}</a>` : ''}</div>`;
   }
   function tabs(active) {
     const n = F.alerts(S).length;
@@ -582,14 +583,22 @@
         (INST.os === 'ios' ? step(1, I.share(24), t('iosStep1')) + step(2, I.addSq(24), t('iosStep2')) + step(3, `<b style="color:var(--accent)">${lang() === 'es' ? 'Agregar' : 'Add'}</b>`, t('iosStep3'))
           : step(1, I.dots(24), t('andStep1')) + step(2, I.addSq(24), t('andStep2')) + step(3, I.down(24), t('andStep3'))) + '</ol>';
     } else {
-      body = `<ol class="steps">${step(1, I.install(24), t('pcStep1'))}${step(2, `<b style="color:var(--accent)">${lang() === 'es' ? 'Instalar' : 'Install'}</b>`, t('pcStep2'))}</ol>`;
+      const safari = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(navigator.userAgent);
+      body = safari ? `<ol class="steps">${step(1, I.share(24), t('macStep1'))}${step(2, `<b style="color:var(--accent)">${lang() === 'es' ? 'Agregar' : 'Add'}</b>`, t('macStep2'))}</ol>`
+        : `<ol class="steps">${step(1, I.install(24), t('pcStep1'))}${step(2, `<b style="color:var(--accent)">${lang() === 'es' ? 'Instalar' : 'Install'}</b>`, t('pcStep2'))}</ol>`;
     }
-    if (deferredInstall) body += `<button class="btn primary block" data-act="installNow">${t('installNow')}</button>`;
+    // Chrome / Edge (computer and Android) can install with one click once the browser allows it
+    if (deferredInstall && !(INST.tab === 'phone' && INST.os === 'ios')) body = `<button class="btn primary block" data-act="installNow">${I.down(20)} ${t('installNow')}</button><div class="small muted center">${t('orSteps')}</div>` + body;
     modal(`${mhead(t('instTitle'))}<div class="bigchoice"><button data-act="instTab" data-v="phone" aria-pressed="${INST.tab === 'phone'}"><span class="emo">📱</span>${t('instPhone')}</button><button data-act="instTab" data-v="computer" aria-pressed="${INST.tab === 'computer'}"><span class="emo">💻</span>${t('instComputer')}</button></div>${body}<button class="btn ghost block" data-act="closeModal">${t('notNow')}</button>`, { noFocus: true });
   }
   let deferredInstall = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
-  window.addEventListener('appinstalled', () => { deferredInstall = null; S.installSeen = true; persist(); });
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredInstall = e;
+    // the browser is often ready only after the install window is already open: redraw it, and the page, with the button
+    if (document.querySelector('#modal [data-act="instTab"]')) installModal();
+    if (TABLE) render();
+  });
+  window.addEventListener('appinstalled', () => { deferredInstall = null; S.installSeen = true; persist(); if (TABLE) render(); });
 
   function doneModal(kind, id) {
     const c = car();
@@ -632,7 +641,7 @@
   A.install = () => installModal();
   A.instTab = el => { INST.tab = el.dataset.v; installModal(); };
   A.instOs = el => { INST.os = el.dataset.v; installModal(); };
-  A.installNow = async () => { if (!deferredInstall) return; deferredInstall.prompt(); const r = await deferredInstall.userChoice; deferredInstall = null; closeModal(); S.installSeen = true; persist(); if (r.outcome === 'accepted') toast(t('installed')); };
+  A.installNow = async () => { if (!deferredInstall) return installModal(); deferredInstall.prompt(); const r = await deferredInstall.userChoice; deferredInstall = null; closeModal(); S.installSeen = true; persist(); render(); if (r.outcome === 'accepted') toast(t('installed')); };
   A.theme = el => { S.theme = el.dataset.v; persist(); applyTheme(); render(); };
   A.scheme = el => { S.scheme = el.dataset.v; persist(); applyTheme(); render(); };
   A.example = async () => {
